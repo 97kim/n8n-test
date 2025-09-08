@@ -1,10 +1,11 @@
-from flask import Flask, request, jsonify
-from flask_sqlalchemy import SQLAlchemy
-from flask_cors import CORS
-from werkzeug.security import generate_password_hash, check_password_hash
-from email_validator import validate_email, EmailNotValidError
 import os
 from datetime import datetime
+
+from email_validator import validate_email, EmailNotValidError
+from flask import Flask, request, jsonify
+from flask_cors import CORS
+from flask_sqlalchemy import SQLAlchemy
+from werkzeug.security import generate_password_hash, check_password_hash
 
 app = Flask(__name__)
 CORS(app)
@@ -19,6 +20,8 @@ db = SQLAlchemy(app)
 
 # 사용자 모델
 class User(db.Model):
+    """사용자 모델 클래스"""
+
     id = db.Column(db.Integer, primary_key=True)
     username = db.Column(db.String(80), unique=True, nullable=False)
     email = db.Column(db.String(120), unique=True, nullable=False)
@@ -36,6 +39,7 @@ with app.app_context():
 
 @app.route("/")
 def home():
+    """홈페이지 - 서버 상태 및 사용 가능한 엔드포인트 정보 반환"""
     return jsonify(
         {
             "message": "Flask 백엔드 서버가 정상적으로 실행 중입니다!",
@@ -50,6 +54,7 @@ def home():
 
 @app.route("/register", methods=["POST"])
 def register():
+    """새로운 사용자 회원가입 처리"""
     try:
         data = request.get_json()
 
@@ -117,6 +122,7 @@ def register():
 
 @app.route("/users", methods=["GET"])
 def get_users():
+    """등록된 모든 사용자 목록 조회"""
     try:
         users = User.query.all()
         users_list = []
@@ -139,6 +145,7 @@ def get_users():
 
 @app.route("/login", methods=["POST"])
 def login():
+    """사용자 로그인 처리"""
     try:
         data = request.get_json()
 
